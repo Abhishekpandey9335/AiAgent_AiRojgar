@@ -1,0 +1,68 @@
+import { useEffect, useRef, useState } from "react";
+import { chatApi } from "./api";
+import JobCard from "./JobCard.jsx";
+
+const IDEAS = ["Java fresher jobs in Noida", "Python internship in Pune", "DSA roadmap notes", "Resume tips for freshers"];
+
+export default function Chat({ messages, setMessages, first, clearFirst }) {
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const end = useRef(null);
+  const sending = useRef(false);
+
+  async function send(value) {
+    const message = value.trim();
+    if (!message || sending.current) return;
+    sending.current = true;
+    setBusy(true);
+    setText("");
+    const history = messages.map(({ role, text }) => ({ role, text }));
+    setMessages((m) => [...m, { role: "user", text: message }]);
+    try {
+      const data = await chatApi(message, history);
+      setMessages((m) => [...m, { role: "bot", text: data.reply, jobs: data.jobs }]);
+    } catch (error) {
+      setMessages((m) => [...m, { role: "bot", text: error.message }]);
+    }
+    sending.current = false;
+    setBusy(false);
+  }
+
+  useEffect(() => {
+    if (first) {
+      clearFirst();
+      send(first);
+    }
+  }, [first]);
+
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [messages, busy]);
+
+  return (
+    <section className="chat card">
+      <header><b>✨ AiRojgar AI Advisor</b><span className="muted">Jobs, notes aur career sawaal</span></header>
+      <div className="thread">
+        {messages.length === 0 && (
+          <div className="empty">
+            <h2>Aaj kya dhundna hai?</h2>
+            <div className="chips">{IDEAS.map((i) => <button key={i} onClick={() => send(i)}>{i}</button>)}</div>
+          </div>
+        )}
+        {messages.map((m, i) => (
+          <div key={i} className={`msg ${m.role}`}>
+            <div className="bubble">{m.text}</div>
+            {m.jobs?.length > 0 && <div className="grid">{m.jobs.map((j) => <JobCard key={j.id} job={j} />)}</div>}
+          </div>
+        ))}
+        {busy && <div className="msg bot"><div className="bubble">Soch raha hoon…</div></div>}
+        <div ref={end} />
+      </div>
+      <form onSubmit={(e) => { e.preventDefault(); send(text); }}>
+        <input value={text} onChange={(e) => setText(e.target.value)} maxLength={1000}
+          placeholder="Ask about jobs, internships, notes…" />
+        <button className="btn" disabled={busy || !text.trim()}>Send</button>
+      </form>
+    </section>
+  );
+}
