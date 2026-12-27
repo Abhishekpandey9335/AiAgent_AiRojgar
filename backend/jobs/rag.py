@@ -11,7 +11,7 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.retrievers import BaseRetriever
 
-from . import db
+from . import db, semantic
 from .catalog import CITIES, ROLES, SKILL_ALIASES, SKILLS
 
 log = logging.getLogger(__name__)
@@ -41,15 +41,28 @@ def parse_query(text):
             "skills": find_skills(low), "max_min_exp": max_min_exp}
 
 
+MIN_SCORE = float(os.getenv("SEMANTIC_MIN_SCORE", "0.38"))
+SMALL_TALK = r"^\W*(hi+|hello|hey|namaste|thanks?|thank you|ok(ay)?|bye|how are you|kaise ho)\b"
+
+
 class JobRetriever(BaseRetriever):
     limit: int = 5
 
     def _get_relevant_documents(self, query, *, run_manager=None):
         f = parse_query(query)
-        if not any([f["role"], f["city"], f["job_type"], f["skills"], f["max_min_exp"] is not None,
-                    re.search(r"\b(jobs?|openings?|vacancy|hiring|naukri)\b", query.lower())]):
+        keyword_hit = any([f["role"], f["city"], f["job_type"], f["skills"], f["max_min_exp"] is not None,
+                           re.search(r"\b(jobs?|openings?|vacancy|hiring|naukri)\b", query.lower())])
+        role, skills = f["role"], f["skills"]
+        if not role and not re.search(SMALL_TALK, query.lower()):
+            # Semantic step: find the job profile closest in meaning to the query.
+            hits = semantic.search("profiles", query, 10)
+            if hits and hits[0][1] >= MIN_SCORE:
+                keyword_hit = True
+                if not skills:
+                    role, skills = hits[0][0]["role"], hits[0][0]["skills"].split(", ")
+        if not keyword_hit:
             return []
-        jobs = db.search(f["skills"], f["role"], f["city"], f["job_type"], f["max_min_exp"], self.limit)
+        jobs = db.search(skills, role, f["city"], f["job_type"], f["max_min_exp"], self.limit)
         return [Document(page_content=(f"{j['title']} at {j['company']}, {j['city']}. {j['type']}. "
                                        f"Experience {j['min_exp']}-{j['max_exp']} yrs. Salary {j['salary']}. "
                                        f"Skills: {j['skills']}."), metadata=j) for j in jobs]
@@ -66,6 +79,12 @@ class NotesRetriever(BaseRetriever):
             if score:
                 scored.append((score, note))
         scored.sort(key=lambda x: -x[0])
+        # Hybrid: tag matches first, then notes that are close in meaning.
+        if not re.search(SMALL_TALK, low):
+            for meta, score in semantic.search("notes", query, self.limit):
+                note = NOTES[meta["index"]] if meta["index"] < len(NOTES) else None
+                if note and score >= MIN_SCORE and all(note is not n for _, n in scored):
+                    scored.append((0, note))
         return [Document(page_content=f"{n['title']}: {n['body']}", metadata=n) for _, n in scored[: self.limit]]
 
 

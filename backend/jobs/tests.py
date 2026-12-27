@@ -1,5 +1,6 @@
 import io
 import os
+import random
 import tempfile
 from unittest.mock import patch
 
@@ -7,7 +8,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase, override_settings
 from docx import Document
 
-from . import db
+from . import db, rag, semantic
 from .management.commands.seed_jobs import make_rows
 
 
@@ -53,3 +54,29 @@ class ApiTests(SimpleTestCase):
         bad = SimpleUploadedFile("cv.pdf", b"not a pdf")
         self.assertEqual(self.client.post("/api/resume/", {"file": bad}).status_code, 400)
         self.assertEqual(self.client.get("/api/jobs/?q=%22%27)(*&page=abc").status_code, 200)
+
+
+def fake_embed(texts):
+    """Offline stand-in for the model: tests the pipeline, not the model quality."""
+    words = ["backend", "server", "android", "mobile", "dashboards", "resume"]
+    # Small per-text noise: thousands of identical vectors would make the HNSW index unreliable.
+    return [[1.0 if w in t.lower() else 0.0 for w in words]
+            + [random.Random(f"{t}{i}").random() * 0.1 for i in range(8)] for t in texts]
+
+
+class SemanticTests(SimpleTestCase):
+    def test_meaning_based_match_uses_vector_db(self):
+        folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(folder.cleanup)
+        with patch.object(db, "db_path", lambda: os.path.join(folder.name, "t.sqlite3")), \
+                patch.object(semantic, "index_dir", lambda: os.path.join(folder.name, "chroma")), \
+                patch.object(semantic, "embed", fake_embed), \
+                patch.dict(os.environ, {"GROQ_API_KEY": "", "VECTOR_SEARCH": "on"}):
+            semantic._client.cache_clear()
+            db.rebuild(make_rows(2000))
+            semantic.build(db.query("SELECT DISTINCT title, skills FROM job"), rag.NOTES)
+            jobs = rag.answer("I want to make mobile things")["jobs"]
+            self.assertTrue(jobs)
+            self.assertTrue(all(j["title"].startswith("Android Developer") for j in jobs))
+            self.assertEqual(rag.answer("hello")["jobs"], [])
+        semantic._client.cache_clear()
