@@ -7,3 +7,6 @@ node_modules/
 dist/
 
 *.bak
+
+backend/models/
+backend/chroma_db/
