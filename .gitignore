@@ -10,3 +10,6 @@ dist/
 
 backend/models/
 backend/chroma_db/
+
+backend/models/
+backend/chroma_db/

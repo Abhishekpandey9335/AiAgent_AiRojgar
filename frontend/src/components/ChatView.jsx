@@ -7,6 +7,10 @@ import Message from "./Message.jsx";
 import Sidebar from "./Sidebar.jsx";
 import Welcome from "./Welcome.jsx";
 
+const TRY = [["Best tech companies", "Which are the best tech companies for freshers?"],
+  ["AI/ML jobs", "Show me AI and machine learning jobs"], ["Resume tips", "Give me resume tips"],
+  ["Career roadmap", "Give me a career roadmap"]];
+
 export default function ChatView({ username, onLogout }) {
   const chat = useChat();
   const [job, setJob] = useState(null);
@@ -19,6 +23,9 @@ export default function ChatView({ username, onLogout }) {
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
   }, [chat.messages, chat.busy]);
+
+  const raw = username.split(/[@._0-9]/)[0] || username;
+  const first = raw[0].toUpperCase() + raw.slice(1);
 
   function drop(e) {
     e.preventDefault();
@@ -44,8 +51,9 @@ export default function ChatView({ username, onLogout }) {
             <Icon name="menu" size={20} />
           </button>
           <div className="heading">
-            <b>{title}</b>
-            <small>AiRojgar AI Advisor</small>
+            <b>Hello {first}! 👋</b>
+            <small>Welcome to Ai Rojgar. How can I help you today?</small>
+            <em>{title}</em>
           </div>
           <button type="button" className="icon" aria-label="New chat" title="New chat" onClick={chat.newChat}>
             <Icon name="edit" size={19} />
@@ -54,7 +62,7 @@ export default function ChatView({ username, onLogout }) {
         <main className="thread">
           <div className="column">
             {chat.loading && <p className="muted center">Loading chat…</p>}
-            {!chat.loading && chat.messages.length === 0 && <Welcome name={username} onPick={chat.send} />}
+            {!chat.loading && chat.messages.length === 0 && <Welcome />}
             {chat.messages.map((m, i) => <Message key={`${chat.activeId}-${i}`} message={m} onOpenJob={setJob} />)}
             {chat.busy && (
               <div className="msg bot">
@@ -65,7 +73,15 @@ export default function ChatView({ username, onLogout }) {
             <div ref={end} />
           </div>
         </main>
-        <div className="column footer"><Composer chat={chat} /></div>
+        <div className="column footer">
+          <Composer chat={chat} />
+          <div className="try">
+            <b>✨ Try asking:</b>
+            {TRY.map(([label, question]) => (
+              <button type="button" key={label} disabled={chat.busy} onClick={() => chat.send(question)}>{label}</button>
+            ))}
+          </div>
+        </div>
       </div>
       {job && <JobModal job={job} onClose={() => setJob(null)} />}
     </div>

@@ -1,23 +1,17 @@
-const IDEAS = [
-  ["Find jobs", "Java fresher jobs in Noida"],
-  ["Plan my career", "How do I become a backend developer?"],
-  ["Prepare", "Give me a DSA roadmap"],
-  ["Resume help", "Give me resume tips for freshers"],
-];
+const HELP = ["💼 Find job opportunities", "🎓 Explore internships", "📈 Get career strategies",
+  "📖 Learn new skills", "📄 Improve your resume"];
 
-export default function Welcome({ name, onPick }) {
+export default function Welcome() {
   return (
-    <div className="welcome">
-      <span className="avatar big">AR</span>
-      <h1>Welcome to Ai Rojgar</h1>
-      <p className="hello">Hi {name}, how can I help you today?</p>
-      <p>Ask anything, or attach a resume, document, screenshot or link with the + button.</p>
-      <div className="ideas">
-        {IDEAS.map(([title, question]) => (
-          <button type="button" key={title} onClick={() => onPick(question)}>
-            <b>{title}</b><span>{question}</span>
-          </button>
-        ))}
+    <div className="msg bot">
+      <span className="avatar small">A</span>
+      <div className="content">
+        <p className="hi">Hello! 👋 How can I help you with your career plans today?</p>
+        <div className="help">
+          <b>You can ask me about:</b>
+          <ul>{HELP.map((h) => <li key={h}>{h}</li>)}</ul>
+          <p>Just tell me what you need! 🚀</p>
+        </div>
       </div>
     </div>
   );

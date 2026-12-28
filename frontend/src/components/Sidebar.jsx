@@ -1,6 +1,14 @@
 import { useState } from "react";
 import Icon from "./Icons.jsx";
 
+const MENU = [
+  ["💼", "Jobs", "Show me the latest jobs"],
+  ["🎓", "Internships", "Show me internships"],
+  ["💡", "Strategies", "Give me a career strategy"],
+  ["📖", "Learning", "Which skills should I learn?"],
+  ["📄", "Resume tips", "Give me resume tips for freshers"],
+];
+
 function groupByDate(chats) {
   const today = new Date().setHours(0, 0, 0, 0);
   const day = 24 * 60 * 60 * 1000;
@@ -24,10 +32,16 @@ export default function Sidebar({ chat, username, onNavigate, onLogout }) {
 
   return (
     <aside className="sidebar">
-      <div className="brand"><span className="avatar">AR</span><b>AiRojgar</b></div>
+      <div className="brand"><span className="avatar">A</span><b>Ai Rojgar<small>Your career, our guidance</small></b></div>
       <button type="button" className="new" onClick={() => { chat.newChat(); onNavigate(); }}>
         <Icon name="plus" />New chat
       </button>
+      <div className="menu-list">
+        {MENU.map(([icon, label, question]) => (
+          <button type="button" key={label} disabled={chat.busy}
+            onClick={() => { chat.send(question); onNavigate(); }}><span>{icon}</span>{label}</button>
+        ))}
+      </div>
       <label className="search">
         <Icon name="search" size={16} />
         <input value={search} placeholder="Search chats" aria-label="Search chats" onChange={(e) => setSearch(e.target.value)} />
