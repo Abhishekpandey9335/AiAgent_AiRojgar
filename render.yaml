@@ -9,5 +9,7 @@ services:
         sync: false
       - key: GROQ_MODEL
         value: openai/gpt-oss-20b
+      - key: DATABASE_URL
+        sync: false
       - key: SECRET_KEY
         generateValue: true

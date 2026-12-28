@@ -8,7 +8,7 @@ COLUMNS = ["title", "company", "city", "type", "min_exp", "max_exp", "salary",
 
 
 def db_path():
-    return str(settings.DATABASES["default"]["NAME"])
+    return str(settings.JOBS_DB)
 
 
 def rebuild(rows):

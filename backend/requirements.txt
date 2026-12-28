@@ -9,3 +9,6 @@ gunicorn>=23
 python-dotenv>=1,<2
 chromadb>=1.5,<2
 fastembed>=0.7,<1
+langchain-text-splitters>=1.0,<2
+dj-database-url>=2,<4
+psycopg[binary]>=3.2,<4

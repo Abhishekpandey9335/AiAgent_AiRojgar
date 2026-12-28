@@ -15,4 +15,4 @@ COPY backend/ ./
 COPY --from=web /web/dist /app/frontend/dist
 # The 100k demo jobs are generated while building, so no big file goes to GitHub.
 RUN python manage.py seed_jobs --count 100000
-CMD ["sh", "-c", "gunicorn config.wsgi --bind 0.0.0.0:${PORT:-8000} --workers 1 --threads 8 --timeout 90"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn config.wsgi --bind 0.0.0.0:${PORT:-8000} --workers 1 --threads 8 --timeout 90"]
