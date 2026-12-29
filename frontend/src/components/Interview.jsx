@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import CameraView from "./CameraView.jsx";
 import { useCamera } from "../hooks/useCamera.js";
 import { canListen, useSpeech } from "../hooks/useSpeech.js";
 import { interviewAnswer, interviewFinish, interviewOptions, interviewQuestion } from "../services/api";
@@ -83,7 +84,7 @@ export default function Interview({ onClose, onSaved }) {
 
   const selfView = (
     <div className="tile you">
-      <video ref={camera.video} autoPlay playsInline muted hidden={!camera.on} />
+      <CameraView camera={camera} />
       {!camera.on && <span className="off">Camera is off</span>}
       <span className="name">You {speech.listening && "🎙️"}</span>
     </div>

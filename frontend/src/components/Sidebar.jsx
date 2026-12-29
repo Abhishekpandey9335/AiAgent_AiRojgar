@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ThemePicker from "./ThemePicker.jsx";
 import Icon from "./Icons.jsx";
 
 const MENU = [
@@ -77,6 +78,7 @@ export default function Sidebar({ chat, username, onNavigate, onLogout, onInterv
           </section>
         ))}
       </nav>
+      <ThemePicker />
       <div className="account">
         <span className="initial">{username[0]?.toUpperCase()}</span>
         <b>{username}</b>

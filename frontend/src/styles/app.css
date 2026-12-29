@@ -216,3 +216,18 @@ dialog.interview.call { width: min(960px, 96vw); }
 .hint { font-size: .76rem; color: var(--muted); line-height: 1.5; }
 @media (max-width: 640px) { .lobby { grid-template-columns: 1fr; } .tile { max-height: 24dvh; } }
 @media (max-width: 640px) { .tile { gap: 4px; justify-content: flex-start; padding-top: 10px; } .face { width: 48px; height: 48px; font-size: .9rem; } .tile video { margin-top: -10px; } }
+
+/* background options */
+.bg-canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+.tile .name { z-index:1; }
+.bg-pick { position:absolute; top:8px; right:8px; z-index:1; display:flex; flex-direction:column; align-items:flex-end; gap:4px; font-size:.75rem; }
+.bg-pick select, .bg-pick label, .bg-pick small { background:#000a; color:#fff; border:0; border-radius:8px; padding:4px 8px; cursor:pointer; }
+.themes { display:flex; align-items:center; gap:8px; padding:8px 4px; }
+.themes button { width:20px; height:20px; border-radius:50%; flex:none; }
+.themes button[aria-pressed="true"] { outline:2px solid var(--ink); outline-offset:2px; }
+:root[data-theme="blue"] { --brand:#1d4ed8; --soft:#dbeafe; --bg:#f5f9ff; --side:#eef5ff; }
+:root[data-theme="green"] { --brand:#0f766e; --soft:#d5f0ea; --bg:#f4fbf9; --side:#ecf8f5; }
+:root[data-theme="rose"] { --brand:#be185d; --soft:#fce7f3; --bg:#fff7fb; --side:#fdf0f7; }
+:root[data-theme="orange"] { --brand:#c2410c; --soft:#ffedd5; --bg:#fffaf5; --side:#fff4e8; }
+:root[data-theme] .sidebar { background:var(--side); }
+:root[data-theme] .top { background:var(--soft); }
