@@ -8,6 +8,8 @@ export const whenSignedOut = (handler) => { onSignedOut = handler; };
 
 export function setToken(value) {
   token = value;
+  // Signing out also forgets the interview background, so the next user of this browser cannot see it.
+  if (!value) try { localStorage.removeItem("airojgar_background"); } catch { /* private mode */ }
   try { value ? localStorage.setItem(KEY, value) : localStorage.removeItem(KEY); } catch { /* private mode */ }
 }
 

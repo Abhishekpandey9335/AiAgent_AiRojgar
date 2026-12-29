@@ -3,6 +3,8 @@ import { useCamera } from "../hooks/useCamera.js";
 import { canListen, useSpeech } from "../hooks/useSpeech.js";
 import { interviewAnswer, interviewFinish, interviewOptions, interviewQuestion } from "../services/api";
 
+const BACKGROUND = "airojgar_background";
+
 export default function Interview({ onClose, onSaved }) {
   const dialog = useRef(null);
   const [options, setOptions] = useState(null);
@@ -14,6 +16,9 @@ export default function Interview({ onClose, onSaved }) {
   const [items, setItems] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [background, setBackground] = useState(() => {
+    try { return localStorage.getItem(BACKGROUND) || ""; } catch { return ""; }
+  });
   const camera = useCamera();
   const speech = useSpeech((text) => setAnswer((a) => `${a} ${text}`.trim().slice(0, 2000)));
   const open = useRef(true);
@@ -42,7 +47,7 @@ export default function Interview({ onClose, onSaved }) {
 
   const nextQuestion = (done) => run(async () => {
     speech.hush();
-    const data = await interviewQuestion({ role, level, asked: done.map((i) => i.question) });
+    const data = await interviewQuestion({ role, level, background, asked: done.map((i) => i.question) });
     if (!open.current) return;
     setQuestion(data.question);
     setAnswer("");
@@ -113,6 +118,14 @@ export default function Interview({ onClose, onSaved }) {
                 <select value={level} onChange={(e) => setLevel(e.target.value)}>
                   {options?.levels.map((l) => <option key={l}>{l}</option>)}
                 </select>
+              </label>
+              <label>Your professional background (optional)
+                <textarea rows={4} value={background} maxLength={1000}
+                  placeholder="Example: B.Tech CSE 3rd year. Skills: Java, Spring Boot, DSA. Project: job portal with a RAG chatbot. Internship: AI intern, 3 months."
+                  onChange={(e) => {
+                    setBackground(e.target.value);
+                    try { localStorage.setItem(BACKGROUND, e.target.value); } catch { /* not saved */ }
+                  }} />
               </label>
               <div className="actions">
                 {cameraButton}

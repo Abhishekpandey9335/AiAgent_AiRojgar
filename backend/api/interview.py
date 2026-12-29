@@ -40,7 +40,8 @@ def question(request):
         return _error("Choose a role and level.")
     asked = data.get("asked")
     asked = [str(q)[:500] for q in asked][:interview.TOTAL] if isinstance(asked, list) else []
-    return Response({"question": interview.question(role, level, asked)})
+    background = str(data.get("background") or "").strip()[:1000]
+    return Response({"question": interview.question(role, level, asked, background)})
 
 
 @api_view(["POST"])
