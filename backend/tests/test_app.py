@@ -167,3 +167,19 @@ class ApiTests(TestCase):
         self.assertEqual(wrong.status_code, 400)
         self.assertEqual(self.client.post("/api/auth/logout/").status_code, 204)
         self.assertEqual(self.client.get("/api/auth/me/").status_code, 401)
+
+    def test_mock_interview_is_saved(self):
+        setup = {"role": "Java Developer", "level": "Fresher"}
+        first = self.client.post("/api/interview/question/", {**setup, "asked": []}, format="json").json()["question"]
+        second = self.client.post("/api/interview/question/", {**setup, "asked": [first]}, format="json").json()
+        self.assertNotEqual(first, second["question"])
+        result = self.client.post("/api/interview/answer/", {**setup, "question": first, "answer": "My project"},
+                                  format="json").json()
+        self.assertIsNone(result["score"])
+        saved = self.client.post("/api/interview/finish/", {**setup, "items": [
+            {"question": first, "answer": "My project", "score": 4, "feedback": "Add detail."}]}, format="json").json()
+        messages = self.client.get(f"/api/conversations/{saved['id']}/").json()["messages"]
+        self.assertIn("Overall score: 4.0 / 10", messages[-1]["text"])
+        bad = self.client.post("/api/interview/question/", {"role": ["x"], "level": "Fresher"}, format="json")
+        self.assertEqual(bad.status_code, 400)
+        self.assertEqual(APIClient().get("/api/interview/").status_code, 401)

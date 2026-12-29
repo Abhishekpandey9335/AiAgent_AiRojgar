@@ -122,6 +122,6 @@ export function useChat() {
 
   return {
     chats, activeId, messages, files, busy, loading, uploading, error, plugins, setPlugins,
-    addFile, addUrl, removeFile, send, open, rename, remove, newChat: clear,
+    addFile, addUrl, removeFile, send, open, rename, remove, refresh, newChat: clear,
   };
 }

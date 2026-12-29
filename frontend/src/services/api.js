@@ -49,6 +49,11 @@ export const deleteChat = (id) => request(`conversations/${id}/`, { method: "DEL
 export const sendChat = (body) => request("chat/", { method: "POST", body });
 export const addLink = (url, sessionId) => request("links/", { method: "POST", body: { url, session_id: sessionId } });
 
+export const interviewOptions = () => request("interview/");
+export const interviewQuestion = (body) => request("interview/question/", { method: "POST", body });
+export const interviewAnswer = (body) => request("interview/answer/", { method: "POST", body });
+export const interviewFinish = (body) => request("interview/finish/", { method: "POST", body });
+
 export function uploadFile(file, sessionId) {
   const body = new FormData();
   body.append("file", file);

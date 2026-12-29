@@ -18,7 +18,7 @@ function groupByDate(chats) {
   return groups.filter((g) => g.items.length);
 }
 
-export default function Sidebar({ chat, username, onNavigate, onLogout }) {
+export default function Sidebar({ chat, username, onNavigate, onLogout, onInterview }) {
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState(null);
   const [title, setTitle] = useState("");
@@ -37,6 +37,7 @@ export default function Sidebar({ chat, username, onNavigate, onLogout }) {
         <Icon name="plus" />New chat
       </button>
       <div className="menu-list">
+        <button type="button" onClick={() => { onInterview(); onNavigate(); }}><span>🎤</span>Mock interview</button>
         {MENU.map(([icon, label, question]) => (
           <button type="button" key={label} disabled={chat.busy}
             onClick={() => { chat.send(question); onNavigate(); }}><span>{icon}</span>{label}</button>

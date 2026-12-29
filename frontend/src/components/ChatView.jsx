@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useChat } from "../hooks/useChat.js";
 import Composer from "./Composer.jsx";
 import Icon from "./Icons.jsx";
+import Interview from "./Interview.jsx";
 import JobModal from "./JobModal.jsx";
 import Message from "./Message.jsx";
 import Sidebar from "./Sidebar.jsx";
@@ -14,6 +15,7 @@ const TRY = [["Best tech companies", "Which are the best tech companies for fres
 export default function ChatView({ username, onLogout }) {
   const chat = useChat();
   const [job, setJob] = useState(null);
+  const [interview, setInterview] = useState(false);
   const [dragging, setDragging] = useState(false);
   // Open beside the chat on a computer, hidden as a drawer on a phone.
   const [sidebar, setSidebar] = useState(() => window.innerWidth > 860);
@@ -39,7 +41,8 @@ export default function ChatView({ username, onLogout }) {
     <div className={`app ${sidebar ? "with-sidebar" : ""}`}>
       {sidebar && (
         <>
-          <Sidebar chat={chat} username={username} onNavigate={closeOnPhone} onLogout={onLogout} />
+          <Sidebar chat={chat} username={username} onNavigate={closeOnPhone} onLogout={onLogout}
+            onInterview={() => setInterview(true)} />
           <button type="button" className="shade" aria-label="Close history" onClick={() => setSidebar(false)} />
         </>
       )}
@@ -84,6 +87,10 @@ export default function ChatView({ username, onLogout }) {
         </div>
       </div>
       {job && <JobModal job={job} onClose={() => setJob(null)} />}
+      {interview && (
+        <Interview onClose={() => setInterview(false)}
+          onSaved={(id) => { setInterview(false); chat.refresh(); chat.open(id); }} />
+      )}
     </div>
   );
 }

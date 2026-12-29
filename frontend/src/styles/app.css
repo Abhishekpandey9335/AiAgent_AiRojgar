@@ -183,3 +183,36 @@ dialog::backdrop { background: #11122699; }
 .try { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:8px; font-size:.82rem; color:var(--brand); }
 .try button { border:1px solid var(--line); background:#f6f4ff; color:var(--ink); border-radius:99px; padding:6px 13px; }
 .try button:hover:not(:disabled) { border-color:var(--brand); }
+
+/* Mock interview */
+dialog.interview { width: min(640px, 94vw); max-height: 90dvh; }
+.interview .row { align-items: center; }
+.interview h2 { margin: 0; }
+.interview h3 { font-size: 1.05rem; line-height: 1.5; }
+.interview label { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-weight: 600; font-size: .9rem; }
+.interview select, .interview textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; background: #fff; }
+.interview textarea { flex: none; max-height: none; resize: vertical; outline-offset: 2px; }
+.interview textarea:focus-visible { outline: 2px solid var(--brand); }
+.interview progress { width: 100%; height: 6px; accent-color: var(--brand); }
+.interview .feedback { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--soft); line-height: 1.55; }
+.interview .feedback p { margin: 8px 0 0; }
+
+/* Face-to-face interview */
+dialog.interview { width: min(760px, 96vw); max-height: 94dvh; }
+dialog.interview.call { width: min(960px, 96vw); }
+.interview .row { gap: 12px; flex-wrap: wrap; }
+.lobby { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 16px; }
+.stage { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.tile { position: relative; aspect-ratio: 4 / 3; max-height: 36dvh; width: 100%; border-radius: 18px; overflow: hidden; background: #17163a; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.tile video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.tile .name { position: absolute; left: 10px; bottom: 10px; background: #00000080; border-radius: 8px; padding: 3px 9px; font-size: .78rem; }
+.tile .off, .tile .status { font-size: .85rem; color: #c9cbe6; }
+.face { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: linear-gradient(135deg, var(--brand), #8b3cf0); font-weight: 800; font-size: 1.5rem; }
+.talking .face { animation: talk .7s ease-in-out infinite alternate; }
+@keyframes talk { from { box-shadow: 0 0 0 0 #8b7bff99; } to { box-shadow: 0 0 0 18px #8b7bff00; transform: scale(1.05); } }
+.interview .controls { flex-wrap: wrap; gap: 10px; }
+.control { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: #fff; }
+.control.live { background: var(--soft); border-color: var(--brand); color: var(--brand); font-weight: 600; }
+.hint { font-size: .76rem; color: var(--muted); line-height: 1.5; }
+@media (max-width: 640px) { .lobby { grid-template-columns: 1fr; } .tile { max-height: 24dvh; } }
+@media (max-width: 640px) { .tile { gap: 4px; justify-content: flex-start; padding-top: 10px; } .face { width: 48px; height: 48px; font-size: .9rem; } .tile video { margin-top: -10px; } }
