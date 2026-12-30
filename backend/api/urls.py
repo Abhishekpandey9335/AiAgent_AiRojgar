@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import auth, history, interview, views
+from . import auth, history, interview, screening, views
 
 urlpatterns = [
     path("health/", views.health),
@@ -11,6 +11,7 @@ urlpatterns = [
     path("conversations/", history.conversation_list),
     path("conversations/<uuid:chat_id>/", history.conversation),
     path("chat/", views.chat),
+    path("screening/", screening.screen),
     path("interview/", interview.options),
     path("interview/question/", interview.question),
     path("interview/answer/", interview.answer),

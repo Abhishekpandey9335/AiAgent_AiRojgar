@@ -62,3 +62,10 @@ export function uploadFile(file, sessionId) {
   body.append("session_id", sessionId);
   return request("files/", { method: "POST", body });
 }
+
+export function screenResume(file, role) {
+  const body = new FormData();
+  body.append("file", file);
+  body.append("role", role);
+  return request("screening/", { method: "POST", body });
+}

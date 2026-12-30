@@ -231,3 +231,7 @@ dialog.interview.call { width: min(960px, 96vw); }
 :root[data-theme="orange"] { --brand:#c2410c; --soft:#ffedd5; --bg:#fffaf5; --side:#fff4e8; }
 :root[data-theme] .sidebar { background:var(--side); }
 :root[data-theme] .top { background:var(--soft); }
+
+.screening { border:1px dashed var(--line); border-radius:12px; padding:10px 12px; margin:10px 0; font-size:.85rem; }
+.screening input { display:block; margin-top:6px; }
+dialog { max-height:92vh; overflow-y:auto; }

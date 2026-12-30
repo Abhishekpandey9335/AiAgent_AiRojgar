@@ -4,6 +4,8 @@ import { useCamera } from "../hooks/useCamera.js";
 import { canListen, useSpeech } from "../hooks/useSpeech.js";
 import { interviewAnswer, interviewFinish, interviewOptions, interviewQuestion } from "../services/api";
 
+import Screening from "./Screening.jsx";
+
 const BACKGROUND = "airojgar_background";
 
 export default function Interview({ onClose, onSaved }) {
@@ -20,6 +22,8 @@ export default function Interview({ onClose, onSaved }) {
   const [background, setBackground] = useState(() => {
     try { return localStorage.getItem(BACKGROUND) || ""; } catch { return ""; }
   });
+  const [screens, setScreens] = useState({});
+  const screen = screens[role];
   const camera = useCamera();
   const speech = useSpeech((text) => setAnswer((a) => `${a} ${text}`.trim().slice(0, 2000)));
   const open = useRef(true);
@@ -48,7 +52,7 @@ export default function Interview({ onClose, onSaved }) {
 
   const nextQuestion = (done) => run(async () => {
     speech.hush();
-    const data = await interviewQuestion({ role, level, background, asked: done.map((i) => i.question) });
+    const data = await interviewQuestion({ role, level, background, screening: screen?.token, asked: done.map((i) => i.question) });
     if (!open.current) return;
     setQuestion(data.question);
     setAnswer("");
@@ -128,9 +132,13 @@ export default function Interview({ onClose, onSaved }) {
                     try { localStorage.setItem(BACKGROUND, e.target.value); } catch { /* not saved */ }
                   }} />
               </label>
+              <Screening role={role} result={screen} onResult={(data) => {
+                setScreens((all) => ({ ...all, [role]: data }));
+                if (data.passed) setBackground(data.claims);
+              }} />
               <div className="actions">
                 {cameraButton}
-                <button type="button" className="btn" disabled={busy || !role} onClick={() => nextQuestion([])}>
+                <button type="button" className="btn" disabled={busy || !screen?.passed} onClick={() => nextQuestion([])}>
                   {busy ? "Preparing…" : "Start interview"}
                 </button>
               </div>

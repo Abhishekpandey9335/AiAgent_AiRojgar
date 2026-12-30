@@ -170,6 +170,11 @@ class ApiTests(TestCase):
 
     def test_mock_interview_is_saved(self):
         setup = {"role": "Java Developer", "level": "Fresher"}
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        resume = SimpleUploadedFile("cv.txt", b"Skills: Java, Spring Boot, SQL. Projects: shop app. B.Tech. a@b.com")
+        screened = self.client.post("/api/screening/", {"role": "Java Developer", "file": resume}, format="multipart").json()
+        self.assertTrue(screened["passed"])
+        setup["screening"] = screened["token"]
         first = self.client.post("/api/interview/question/", {**setup, "asked": []}, format="json").json()["question"]
         second = self.client.post("/api/interview/question/", {**setup, "asked": [first]}, format="json").json()
         self.assertNotEqual(first, second["question"])

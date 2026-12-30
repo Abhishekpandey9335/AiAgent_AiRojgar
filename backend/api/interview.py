@@ -7,6 +7,7 @@ from jobs.catalog import ROLES
 from rag import interview
 
 from .history import summary
+from .screening import passed
 from .views import ChatThrottle
 
 
@@ -38,6 +39,8 @@ def question(request):
     data, role, level = _setup(request)
     if not role:
         return _error("Choose a role and level.")
+    if not passed(request.user, role, data.get("screening")):
+        return _error("Upload a resume that scores 60 or more for this role to unlock the interview.")
     asked = data.get("asked")
     asked = [str(q)[:500] for q in asked][:interview.TOTAL] if isinstance(asked, list) else []
     background = str(data.get("background") or "").strip()[:1000]
