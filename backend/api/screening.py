@@ -41,7 +41,7 @@ def evaluate(text, role):
         ("Email", 5 if has(r"[\w.+-]+@[\w-]+\.\w+") else 0, 5),
         ("GitHub or LinkedIn", 5 if has(r"github|linkedin") else 0, 5),
     ]
-    return {"score": sum(p[1] for p in parts), "parts": [{"name": n, "got": g, "max": m} for n, g, m in parts],
+    return {"score": min(89, sum(p[1] for p in parts)), "parts": [{"name": n, "got": g, "max": m} for n, g, m in parts],
             "have": have + extra, "missing": [s for s in must if s not in found]}
 
 

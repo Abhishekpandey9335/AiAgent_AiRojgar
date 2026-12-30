@@ -23,6 +23,7 @@ export default function Interview({ onClose, onSaved }) {
     try { return localStorage.getItem(BACKGROUND) || ""; } catch { return ""; }
   });
   const [screens, setScreens] = useState({});
+  const [entered, setEntered] = useState(false);
   const screen = screens[role];
   const camera = useCamera();
   const speech = useSpeech((text) => setAnswer((a) => `${a} ${text}`.trim().slice(0, 2000)));
@@ -108,17 +109,22 @@ export default function Interview({ onClose, onSaved }) {
           {question && <span className="muted">{role} · {level} · Question {number} of {options.total}</span>}
           <button type="button" className="tool" aria-label="Close" onClick={close}>✕</button>
         </div>
+        {!question && !entered && (
+          <Screening role={role} roles={options?.roles || []} onRole={setRole} result={screen}
+            onEnter={() => setEntered(true)} onResult={(data) => {
+              setScreens((all) => ({ ...all, [role]: data }));
+              if (data.passed) setBackground(data.claims);
+            }} />
+        )}
 
         {!question && (
-          <div className="lobby">
+          <div className="lobby" hidden={!entered}>
             {selfView}
             <div>
               <p className="muted">Face to face: the AI asks aloud, you answer by speaking. {options?.total || 5} questions.</p>
-              <label>Role
-                <select value={role} onChange={(e) => setRole(e.target.value)}>
-                  {options?.roles.map((r) => <option key={r}>{r}</option>)}
-                </select>
-              </label>
+              <p><b>Role:</b> {role}{" "}
+                <button type="button" className="control" onClick={() => setEntered(false)}>Change or re-upload resume</button>
+              </p>
               <label>Level
                 <select value={level} onChange={(e) => setLevel(e.target.value)}>
                   {options?.levels.map((l) => <option key={l}>{l}</option>)}
@@ -132,10 +138,6 @@ export default function Interview({ onClose, onSaved }) {
                     try { localStorage.setItem(BACKGROUND, e.target.value); } catch { /* not saved */ }
                   }} />
               </label>
-              <Screening role={role} result={screen} onResult={(data) => {
-                setScreens((all) => ({ ...all, [role]: data }));
-                if (data.passed) setBackground(data.claims);
-              }} />
               <div className="actions">
                 {cameraButton}
                 <button type="button" className="btn" disabled={busy || !screen?.passed} onClick={() => nextQuestion([])}>
